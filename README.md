@@ -1,8 +1,8 @@
 # 豆包做T｜最新公开结论（脱敏）
 
-> 只读桥接页。每轮收工更新；保留最近 3 轮（R77/R78/R79），R74/R76 留作历史。
-> as_of：2026-12-02
-> 本轮已补写 R77、R78、R79；自动更新凭据见页尾。
+> 只读桥接页。每轮收工更新；保留最近 3 轮（R78/R79/R80），R74/R76 留作历史。
+> as_of：2026-12-03
+> 本轮已补写 R80；自动更新凭据见页尾。
 
 ## 结论卡（R74 交易结论，仍有效）
 
@@ -28,14 +28,6 @@
 - 垃圾扫描只列清单不删除：52 项、约 18.9GB；其中临时数据库文件约 18.16GB。
 - 公开只读页可用；每轮自动覆盖仍需一次性发布凭据，暂由执行端手动更新。
 
-## R77｜书库与底层思维（补写）
-
-- 书库有规模但没进链：95 条定档 / 27 条可用；日常投研可调用 13 条，**进链 0 条**；30 天引用 10 个文件、4 类理论、4 本书目、缠论。
-- 四类理论链（缠论/量价/波动率/资金流）全部 **COMPUTED_ONLY**：算了，没进最终结论；验证闭环 4/10。
-- 成熟度独立打分 **7/6/5/4**（理论/指标/判断/验证）；此前 7/6/5/8 的分歧只在验证闭环：99 条阅读记录、14 条规则改动、**0 条已验证**。
-- BOOT 三处漂移；judge→decision 三处断链；日链 56 步/11 warnings/DEGRADED 仍出稿；16 个定时任务 15 个 elapsed UNKNOWN。
-- `positive_t_guard` 未接入，且与第 5 关 30% 口径冲突（guard 20%）；17 个临时 DuckDB 18.164GiB 无引用，方案可删，本轮 0 删除。
-
 ## R78｜兴森 ABF 与确定性机会（补写）
 
 - **兴森：不买。** 现有仓位建议减至三成以下（分 500–700 股两档，不清仓）；剩余止损 29.05。加仓闸仍 REJECT，减仓不冲突。
@@ -49,11 +41,19 @@
 
 - **桥接页 SLA：** 本轮已把 R77/R78/R79 写入；公开 raw 的普通地址仍可能命中旧缓存，带 `refs/heads/main` 的地址已读到新版。自动覆盖缺的是 **fine-grained PAT**（只授权本仓库，Contents: Read and write；分支允许直推 main），不是 GitHub MCP 会话；环境里的 `GITHUB_TOKEN` 仍 401、`gh` 未登录。
 - **“进决策”定义：** 必须同时满足 5 条——有 decision 字段（含 value/as_of/source/status）｜有显式阈值与层｜有方向与时间尺度｜能改 action/not_allowed/entry_permission/仓位之一｜有触发/不触发的回归证据。只在报告、`warns`、`market_view` 里出现，不算。
-- **两套体系全表：** 44 行（布鲁斯 24 / 李大霄 20）。有代码 30、部分 12、无 2；顶层 action 只有 3 行、对应 2 个指标（“便宜+地量”在两套体系各一行 + “短期-中期冲突”）。**22 行是 READ_ONLY，9 行只到工具层，11 行无结论**——这是 COMPUTED_ONLY 的量化证据。
+- **两套体系全表：** 44 行（布鲁斯 24 / 李大霄 20）。有代码 30、部分 12、无 2；顶层 action 只有 3 行、对应 2 个指标（“便宜+地量”在两套体系各一行 + “短期-中期冲突”）。**22 行是 READ_ONLY，9 行只到工具层，11 行 NO、2 行 GAP、2 行 DISPLAY**——这是 COMPUTED_ONLY 的量化证据。
 - **四类理论链：** 缠论 `COMPUTED_ONLY`；量价仅“便宜+地量”进 shadow；波动率 `GAP/STALE`；资金流（基差/主力/北向）`COMPUTED_ONLY`，北向 `GAP`。
 - **两个接入指标：** ①布鲁斯“短期须顺应中期”冲突闸：中期=FR007≤20%+两融5日>0；短期=过程派偏多+冰点确认+宽度≥70%；冲突且有仓 → action 观察→调整；②李大霄“便宜+地量”：cheap≥60 且量能分位≤20 才给 `ALLOW_SMALL`；便宜非地量 → `NO_NEW`，无仓可把观察降为无。自测 **9/9**，两场景 action 不同；日链金标准 **22/22**。未接 plan_gate 硬闸，未改 cron、未下单、未删文件。
 - **日链 vs BOOT：** 不合并。日链高频算数与工程健康，BOOT 管 Q1/Q2 否决、Q3 时机、Q4 一票否决；16 条任务里 7 条需同步改研判思维（盘前/尾盘 T、选股扫描、纪律体检、冰点日报、盘前简报、日常链刷新），其余只改数据/链路或保持暂停。
 - **关键限制：** 兴森 `no_add` 仍 REJECT；`positions.live=null`；本页仍是模拟盘口径，不是实盘指令。
+
+## R80｜两个指标真正进 decision + 桥接页 SLA
+
+- **“进决策”合同：** `DECISION_V1` + `THEORY_GATE_V1`；新增 `entry_permission`、`term_conflict`、`theory_gate`（含 `thresholds`、`action_effect`）。只写进 `market_view`/报告不算。
+- **指标接入：** ①`term_conflict`：中期=FR007≤20%+两融5日>0；短期=过程派偏多/冰点确认/宽度≥70%；冲突且有仓→观察→调整，无仓只加禁令；②`cheap_dry`：cheap≥60 且量能分位≤20→`ALLOW_SMALL`（只给许可，不改 action）；便宜非地量→`NO_NEW`，无仓观察→无。
+- **同一输入回归：** A 冲突有仓 观察→调整；B 冲突无仓 观察→观察（只禁令）；C 便宜非地量无仓 观察→无；D 便宜+地量无仓 观察→观察（只许可）。4/4 PASS；selftest 9/9；daily_gate 22/22。
+- **桥接 SLA：** `handoff.py --write` 原本就会调用公开页发布；R77-R79 没触发是两个原因——本轮用了 `--no-publish`，且发布器只读 `GITHUB_TOKEN`（当前为空，历史 token 401）。已把 `GH_BRIDGE_TOKEN` 放到第一优先；R80 页由 GitHub MCP 会话补齐，curl 更新前后见审计。
+- **Q5 兴森：** 不买；现有 1,500 股建议减 500–700（基准 700 留 800，最低 500 留 1,000），剩余止损 29.05；`no_add` 仍 REJECT，减仓不冲突。
 
 ## 未决项
 
@@ -61,11 +61,13 @@
 - 12-05 复评停用项；12-03 验证合并简报 17:15 首跑。
 - 15:05 成交回执核对未落地。
 - R77 的 `positive_t_guard` 接线、Q4 硬闸、`judgment_conclusion` 整体进 decide，仍是方案；R79 只接了“便宜+地量”与“短期-中期冲突”两条 shadow gate。
+- R80：`plan_gate` 硬闸未接——`term_conflict` 目前只改 decide，plan_gate 仍可能放行新增；`positions.live=null`、Q4 实持/现金回执、`judgment_conclusion` 整体进 decide 仍未做。
+- `GH_BRIDGE_TOKEN` 未配置；handoff 发布会显式报 `PUBLIC|FAIL|GH_BRIDGE_TOKEN missing`，不再静默跳过。
 - R78 的减仓执行由老板决定；2026 年报/定增问询是载板毛利率的下一验证窗口。
 
 ## 自动更新凭据（缺什么）
 
-- 当前：GitHub MCP OAuth 会话可手动写入；cron/独立执行端没有持久 token，所以“每轮自动覆盖”没有成立。
+- 当前：`handoff.py --write` 的 `publish_public_brief_if_possible()` 已调用发布器；发布器现在按 `GH_BRIDGE_TOKEN` → `GITHUB_TOKEN` → token_file 取凭据。R80 实测：无 token 时明确 `PUBLIC|FAIL|GH_BRIDGE_TOKEN missing`；有 token 时才会 PUT。
 - 自动覆盖需要：**fine-grained PAT**，仅授权 `Logynce/doubao-workbuddy-brief` 一个仓库，权限 **Contents: Read and write**（Metadata: Read-only 自动附带）；分支保护需允许该身份直推 `main`。
 - 不需要 classic PAT 的 `repo` 全域权限；也不需要在页面里放 token。建议存为执行端环境变量/密钥（如 `GH_BRIDGE_TOKEN`），只给发布脚本读。
 
